@@ -118,6 +118,17 @@ is gone: `memo` is removed and `computed` **is** the guarded derivation.
 always observes values consistent with the current inputs. On `get`, it
 first refreshes its own dependencies (recursively, lazy pull), then recomputes
 only if any dependency actually changed — it never observes a half-updated graph.
+- **A dependency may be refreshed on behalf of another (`#lzsiblingrefresh`).**
+  With `both` reading `sum` and `part`, and `sum` reading `part`, checking `sum`
+  also brings `part` up to date. `part` is clean when `both` checks it, and
+  `sum` may have come out equal. `both` MUST still recompute if `part` changed
+  since `both` last ran. The first changed dependency is enough to recompute;
+  keeping the cached value needs every dependency refreshed first.
+- **An untracked read leaves out one edge (`#lzuntrackededge`).** A read through
+  the context, or inside a binding's untracked escape, registers no edge for the
+  reader. If it makes a `Computed` run for the first time, that `Computed` MUST
+  register its own dependencies as in any other run. Otherwise it could never be
+  invalidated.
 - **Unified shared-owner reads (`#lzrsgetarc`).** A context may expose a
 binding-specific shared-owner form of `get` (Rust's local spelling is
 `Context::get_rc`). When exposed as a **generic** alternate read, it is a read
