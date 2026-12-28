@@ -34,13 +34,13 @@
       "license": "Apache-2.0",
       "origin": "first-party-lazily-spec",
       "path": "conformance/codec/frame_roundtrip_json.json",
-      "sha256": "7c29e21a284c86e1d5bd30cd07e1e69ade98e1561eae14b70738c99ef3807f30"
+      "sha256": "1f1266f50537bb6010b88fbaa81bd1d2d62cdd6e4e8e56c19482e792f4344112"
     },
     {
       "license": "Apache-2.0",
       "origin": "first-party-lazily-spec",
       "path": "conformance/codec/frame_roundtrip_msgpack.json",
-      "sha256": "765de9f0874c45d7ebbcdbd207700be5e7a5ae33a50317d5c5e0e47ba6a57cd2"
+      "sha256": "f4dcdb3f2c6ab869b167fa465c28afc6dcc871660c2b27ab3362727e94c7b321"
     },
     {
       "license": "Apache-2.0",
@@ -142,7 +142,7 @@
       "license": "Apache-2.0",
       "origin": "first-party-lazily-spec",
       "path": "conformance/collections/textcrdt_convergence.json",
-      "sha256": "476f34439ce047cefaac0524016b1ef34df099ee5e29d397da3d0381631faeef"
+      "sha256": "9131ee6a9c2c3b7e6a012af5ad9ac5c903d285c3c3b4858822be87aaa8f9222c"
     },
     {
       "license": "Apache-2.0",

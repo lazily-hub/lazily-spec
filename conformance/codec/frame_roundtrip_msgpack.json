@@ -10,7 +10,7 @@
     "byte_canonical": false,
     "required_of_binding": "MUST",
     "role": "cross_language_binary_default",
-    "scenario_count": 3,
+    "scenario_count": 4,
     "note": "`byte_canonical: false` is the whole reason this fixture pins decoded values instead of golden bytes. msgpack frames encode each struct as a MessagePack MAP KEYED BY THE JSON FIELD NAME (Rust: `rmp_serde::to_vec_named`), not as a positional array — that is what keeps the omit-when-absent rule for the optional `key` uniform across json and msgpack, and it is what `encoded_body_field_names` below verifies. A positional encoder passes a naive value round trip and fails those keys."
   },
   "scenarios": [
@@ -155,6 +155,96 @@
               "key": "scores/alice",
               "stamp": { "wall_time": 6, "logical": 1, "peer": 2 },
               "state": { "Inline": [2, 3] }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wide_integers_round_trip_msgpack",
+      "name": "wide_integers_round_trip_msgpack",
+      "description": "Several integers of every encoded width in ONE `Delta` survive a msgpack round trip, each with its own value. An encoder that builds every number in one reused scratch buffer, and keeps references to that buffer until the frame is finished, writes the LAST number in place of all the earlier ones; the frame still decodes, to wrong values. A frame with a single wide integer cannot tell that encoder from a correct one, so each width occurs at least twice. The ops are the ten `DeltaOp` variants of the scenario above, so the same runner arm replays both.",
+      "variant": "Delta",
+      "expect": {
+        "round_trip_equals_source": true,
+        "encoded_envelope_key": "Delta",
+        "encoded_body_field_names": ["base_epoch", "epoch", "ops"],
+        "base_epoch": 300,
+        "epoch": 301,
+        "op_count": 10,
+        "op_variants": ["CellSet", "SlotValue", "Invalidate", "NodeAdd", "NodeRemove", "EdgeAdd", "EdgeRemove", "QueuePush", "QueuePop", "QueueClose"],
+        "first_op_payload": [10],
+        "node_add_type_tag": "u64"
+      },
+      "wire": {
+        "Delta": {
+          "base_epoch": 300,
+          "epoch": 301,
+          "ops": [
+            {
+              "CellSet": {
+                "node": 200,
+                "payload": {
+                  "Inline": [10]
+                }
+              }
+            },
+            {
+              "SlotValue": {
+                "node": 201,
+                "payload": {
+                  "Inline": [20]
+                }
+              }
+            },
+            {
+              "Invalidate": {
+                "node": 40000
+              }
+            },
+            {
+              "NodeAdd": {
+                "node": 40001,
+                "type_tag": "u64",
+                "state": {
+                  "Payload": [64]
+                }
+              }
+            },
+            {
+              "NodeRemove": {
+                "node": 70000
+              }
+            },
+            {
+              "EdgeAdd": {
+                "dependent": 70001,
+                "dependency": 1099511627776
+              }
+            },
+            {
+              "EdgeRemove": {
+                "dependent": 1099511627777,
+                "dependency": 202
+              }
+            },
+            {
+              "QueuePush": {
+                "node": 40002,
+                "payload": {
+                  "Inline": [97]
+                }
+              }
+            },
+            {
+              "QueuePop": {
+                "node": 70002
+              }
+            },
+            {
+              "QueueClose": {
+                "node": 1099511627778
+              }
             }
           ]
         }

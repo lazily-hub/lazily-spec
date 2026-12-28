@@ -10,7 +10,7 @@
     "byte_canonical": true,
     "required_of_binding": "MUST",
     "role": "reference",
-    "scenario_count": 3,
+    "scenario_count": 4,
     "note": "`role: reference` is the codec's ROLE — the required dependency-free interop floor every binding MUST speak, what the FFI baseline re-encodes to, what fixtures are written in. `byte_canonical` is a separate property of codec+message. protocol.md § Frame codecs keeps the two senses distinct; both are pinned here so a runner cannot conflate them."
   },
   "scenarios": [
@@ -146,6 +146,94 @@
               "key": "scores/alice",
               "stamp": { "wall_time": 6, "logical": 1, "peer": 2 },
               "state": { "Inline": [2, 3] }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wide_integers_round_trip_json",
+      "name": "wide_integers_round_trip_json",
+      "description": "Several integers of every encoded width in ONE `Delta` survive a json round trip, each with its own value. An encoder that builds every number in one reused scratch buffer, and keeps references to that buffer until the frame is finished, writes the LAST number in place of all the earlier ones; the frame still decodes, to wrong values. A frame with a single wide integer cannot tell that encoder from a correct one, so each width occurs at least twice. The ops are the ten `DeltaOp` variants of the scenario above, so the same runner arm replays both.",
+      "variant": "Delta",
+      "expect": {
+        "round_trip_equals_source": true,
+        "base_epoch": 300,
+        "epoch": 301,
+        "op_count": 10,
+        "op_variants": ["CellSet", "SlotValue", "Invalidate", "NodeAdd", "NodeRemove", "EdgeAdd", "EdgeRemove", "QueuePush", "QueuePop", "QueueClose"],
+        "first_op_payload": [10],
+        "node_add_type_tag": "u64"
+      },
+      "wire": {
+        "Delta": {
+          "base_epoch": 300,
+          "epoch": 301,
+          "ops": [
+            {
+              "CellSet": {
+                "node": 200,
+                "payload": {
+                  "Inline": [10]
+                }
+              }
+            },
+            {
+              "SlotValue": {
+                "node": 201,
+                "payload": {
+                  "Inline": [20]
+                }
+              }
+            },
+            {
+              "Invalidate": {
+                "node": 40000
+              }
+            },
+            {
+              "NodeAdd": {
+                "node": 40001,
+                "type_tag": "u64",
+                "state": {
+                  "Payload": [64]
+                }
+              }
+            },
+            {
+              "NodeRemove": {
+                "node": 70000
+              }
+            },
+            {
+              "EdgeAdd": {
+                "dependent": 70001,
+                "dependency": 1099511627776
+              }
+            },
+            {
+              "EdgeRemove": {
+                "dependent": 1099511627777,
+                "dependency": 202
+              }
+            },
+            {
+              "QueuePush": {
+                "node": 40002,
+                "payload": {
+                  "Inline": [97]
+                }
+              }
+            },
+            {
+              "QueuePop": {
+                "node": 70002
+              }
+            },
+            {
+              "QueueClose": {
+                "node": 1099511627778
+              }
             }
           ]
         }

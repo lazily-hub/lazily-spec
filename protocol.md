@@ -506,8 +506,8 @@ carry the obligation:
 | [`conformance/codec/frame_roundtrip_json.json`](conformance/codec/frame_roundtrip_json.json) | `json` | **MUST** — the reference codec; every binding replays it |
 | [`conformance/codec/frame_roundtrip_msgpack.json`](conformance/codec/frame_roundtrip_msgpack.json) | `msgpack` | **MUST** — a binding that has not implemented it declares the gap in its conformance-coverage ledger |
 
-Both carry the *same* three `wire` values (one per `IpcMessage` variant) so one runner shape serves
-both codecs. A runner MUST decode `wire`, **re-encode the decoded message**, decode it again, and
+Both carry the *same* `wire` values — one per `IpcMessage` variant, and one `Delta` with several
+integers of every encoded width — so one runner shape serves both codecs. A runner MUST decode `wire`, **re-encode the decoded message**, decode it again, and
 evaluate every `expect` key against that second decode — asserting against the fixture literal
 proves nothing, because the literal never passed through the codec. The msgpack fixture
 additionally pins `encoded_envelope_key` and the **sorted** `encoded_body_field_names`, which is
@@ -556,6 +556,10 @@ runtimes end the process, and the depth at which it happens depends on the calle
 uses an explicit stack or a loop, not one call per level.
 
 The time to process flat input SHOULD NOT grow quadratically with its length.
+
+The `long_typed_run` scenario of
+[`conformance/collections/textcrdt_convergence.json`](conformance/collections/textcrdt_convergence.json)
+pins the first rule for text.
 
 ## Causal Receipts
 
@@ -745,7 +749,7 @@ via [Capability Negotiation](#capability-negotiation) rather than failing silent
 | Thread-safe reactive context | MUST² | [Reactive Graph § Context layers](reactive-graph.md#context-layers) | — |
 | Async reactive context | MUST² | [Async Reactive Context](async.md) | — |
 | IPC (`Snapshot` + `Delta`) | MUST | [§ IPC](#ipc-snapshot--incremental-update-protocol) | [`conformance/`](conformance/) IPC fixtures |
-| **Frame codecs** (`json` reference + `msgpack` cross-language binary; `postcard` optional) | MUST | [§ Frame codecs](#frame-codecs) | [`conformance/codec/frame_roundtrip_json.json`](conformance/codec/frame_roundtrip_json.json) and [`conformance/codec/frame_roundtrip_msgpack.json`](conformance/codec/frame_roundtrip_msgpack.json) — each carries one scenario per `IpcMessage` variant (`Snapshot`/`Delta`/`CrdtSync`), replayed *through* the codec rather than read as data |
+| **Frame codecs** (`json` reference + `msgpack` cross-language binary; `postcard` optional) | MUST | [§ Frame codecs](#frame-codecs) | [`conformance/codec/frame_roundtrip_json.json`](conformance/codec/frame_roundtrip_json.json) and [`conformance/codec/frame_roundtrip_msgpack.json`](conformance/codec/frame_roundtrip_msgpack.json) — each carries one scenario per `IpcMessage` variant (`Snapshot`/`Delta`/`CrdtSync`) and one with several wide integers, replayed *through* the codec rather than read as data |
 | **Shared-memory payload path** (`ShmBlobArena` / `ShmBlobRef`) | MUST³ | [§ Shared-memory IPC](#shared-memory-ipc) | [`conformance/`](conformance/) shared-blob fixtures (`snapshot_shared_blob`, `delta_shared_blob`) |
 | **C-ABI FFI boundary** (`LazilyFfiBytes`, `LazilyFfiStatus`, `LazilyFfiMessageKind`) | MUST¹ | [§ FFI Boundary](#ffi-boundary), [`ffi.json`](schemas.md#ffijson) | every binding decodes the FFI frame to `IpcMessage` and re-encodes canonical JSON bytes |
 | **Distributed CRDT plane** (`CrdtSync` / `WireStamp`) | MUST | [§ Distributed: CRDT Cell Plane](#distributed-crdt-cell-plane), [`distributed.json`](schemas.md#distributedjson) | [`conformance/`](conformance/) `CrdtSync` round-trip |

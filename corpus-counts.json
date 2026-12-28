@@ -8,10 +8,10 @@
       "scenarios": 5
     },
     "codec/frame_roundtrip_json.json": {
-      "scenarios": 3
+      "scenarios": 4
     },
     "codec/frame_roundtrip_msgpack.json": {
-      "scenarios": 3
+      "scenarios": 4
     },
     "codec/nodeid_exact_range.json": {
       "scenarios": 6
@@ -59,7 +59,7 @@
       "scenarios": 6
     },
     "collections/textcrdt_convergence.json": {
-      "scenarios": 7
+      "scenarios": 8
     },
     "collections/textcrdt_delta_sync.json": {
       "scenarios": 4
@@ -515,11 +515,11 @@
     },
     "codec/frame_roundtrip_json.json": {
       "assertions": 1,
-      "expect": 3
+      "expect": 4
     },
     "codec/frame_roundtrip_msgpack.json": {
       "assertions": 1,
-      "expect": 3
+      "expect": 4
     },
     "codec/nodeid_exact_range.json": {
       "assertions": 1,
@@ -573,7 +573,7 @@
       "expect": 6
     },
     "collections/textcrdt_convergence.json": {
-      "expect": 7
+      "expect": 8
     },
     "collections/textcrdt_delta_sync.json": {
       "expect": 4

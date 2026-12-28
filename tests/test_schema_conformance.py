@@ -527,7 +527,10 @@ def test_codec_fixture_is_well_formed(codec: str) -> None:
     # One scenario per IpcMessage variant, and ids are unique — the scenario
     # ledger (`#lzscenariocoverage`) resolves `id` first, so a duplicate id
     # would let one replayed scenario mark another as covered.
-    assert [s["variant"] for s in scenarios] == list(_VARIANT_SCHEMA)
+    # Scenarios after those pin one property of a variant already covered.
+    variants = [s["variant"] for s in scenarios]
+    assert variants[: len(_VARIANT_SCHEMA)] == list(_VARIANT_SCHEMA)
+    assert set(variants) == set(_VARIANT_SCHEMA)
     ids = [s["id"] for s in scenarios]
     assert len(set(ids)) == len(ids)
     for scenario in scenarios:
