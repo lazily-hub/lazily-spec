@@ -80,6 +80,10 @@ Split and merge reseed a leaf's text destructively, so per-leaf text ops form a
 text-op id (`prev`) and is buffered until it arrives, keeping out-of-order delivery
 convergent.
 
+A reseeded leaf holds one element per Unicode scalar value, with ids `(1, p)`, `(2, p)`, …
+where `p` is the peer in that leaf's node id. This also holds for the replica that issues the
+op: a later `LeafEdit` names these ids. `at_char` counts the same units.
+
 ## Dotted version frontier
 
 The frontier summarizing "which ops do I hold" is a **dot set** — per peer, a

@@ -635,6 +635,10 @@ keys → reconcile), not the merge unit. Honest floor: a true rewrite is a repla
 character identity survives it. The anchored layer keeps per-node lineage; the free-text
 layer's guarantee is "merge the text, re-derive the tree."
 
+**A character is one Unicode scalar value (`#lztextscalar`).** `ch` carries exactly one, and
+indexes count them. A UTF-8 byte or a UTF-16 unit is not a character: half a character is not
+valid text on the wire, and a binding that counts differently mints other element ids.
+
 #### Delta sync (#lztextsync)
 
 Whole-replica `merge` requires transporting the entire element set; a conformant binding also
