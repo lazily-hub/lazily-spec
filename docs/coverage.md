@@ -191,7 +191,7 @@ the binding's broader family row.
 
 | Feature | Rust | Python | Kotlin | JS | Dart | Zig | Go | C++ | C# | GDScript |
 | --------- | :----: | :------: | :------: | :--: | :----: | :---: | :--: | :---: | :--: | :--------: |
-| Shared-memory blob path [^shared-memory-blob-path] | ✅ | ✅ | ✅ | ~ | ~ | ✅ | ✅ | ~ | ✅ | — |
+| Shared-memory blob path [^shared-memory-blob-path] | ✅ | ✅ | ✅ | ~ | ✅ | ✅ | ✅ | ~ | ✅ | — |
 | Cross-process zero-copy transport [^cross-process-zero-copy-transport] | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | C-ABI FFI boundary [^c-abi-ffi-boundary] | ✅ | ~ | ~ | ~ | ~ | ✅ | ✅ | ✅ | ✅ | — |
 
@@ -431,11 +431,15 @@ for the `serialized` / `shared-graph` distinction.
   (per-level membership/order reactivity, atomic child move), and the
   LIS-move-minimized reconcile op-set all ship (`collection.zig`,
   `cell_tree.zig`, `reconcile.zig`).
-- **ᵍ Shared-memory blob path (JS / Dart):** carry `ShmBlobRef` wire references
-  but no host-side arena with the canonical header — the I/O-channel fallback of
-  the shared-memory carve-out. Dart's `ShmBlobArena` is isolate-local and does not
-  write the `LZSH` header `arena_blob.json` pins
+- **ᵍ Shared-memory blob path (JS / Dart):** JS carries `ShmBlobRef` wire
+  references but has no host-side arena with the canonical header — the
+  I/O-channel fallback of the shared-memory carve-out
   (see [protocol.md § Shared-memory payload path is required](protocol.md#shared-memory-payload-path-is-required)).
+  Dart ships the path in `package:lazily/shm.dart`: `ShmBlobBuffer` writes the
+  `LZSH` header `arena_blob.json` pins, and `ShmBackend` is a named POSIX region
+  that other processes read in place. Its limits: `ShmBackend` works on Linux
+  only, and only the process that created a region may write to it. On other
+  platforms it throws, and the host has to send payloads inline.
 - **ʰ Dart distributed CRDT plane:** the `CrdtPlane` engine (HLC / stamp
   frontier / stability watermark) ships, but is not yet wired to live
   `merge: crdt` root cells.
