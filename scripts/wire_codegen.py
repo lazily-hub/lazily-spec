@@ -2212,6 +2212,8 @@ def _kt_kdoc(indent: str, text: str) -> list[str]:
     return [f"{indent}/**", *[f"{indent} * {line}" for line in body], f"{indent} */"]
 
 
+# `JsonTree` is lazily-kt's hand-written JSON walk (protocol.md § Input depth):
+# kotlinx.serialization parses and prints nested containers with a call per level.
 _KT_HELPERS = {
     "object": [
         "private fun {h}Object(",
@@ -2219,7 +2221,7 @@ _KT_HELPERS = {
         "    value: JsonElement,",
         "    fields: List<String>,",
         "): JsonObject {",
-        '    val obj = value as? JsonObject ?: throw IllegalArgumentException("$name: expected an object, got $value")',
+        '    val obj = value as? JsonObject ?: throw IllegalArgumentException("$name: expected an object, got ${JsonTree.elideDeep(value)}")',
         '    fields.firstOrNull { it !in obj }?.let { throw IllegalArgumentException("$name: missing field \\"$it\\"") }',
         '    obj.keys.filter { it !in fields }.minOrNull()?.let { throw IllegalArgumentException("$name: unknown field \\"$it\\"") }',
         "    return obj",
@@ -2232,7 +2234,7 @@ _KT_HELPERS = {
         "): String {",
         "    val primitive = value as? JsonPrimitive",
         "    if (primitive == null || !primitive.isString) {",
-        '        throw IllegalArgumentException("$name: expected a string, got $value")',
+        '        throw IllegalArgumentException("$name: expected a string, got ${JsonTree.elideDeep(value)}")',
         "    }",
         "    return primitive.content",
         "}",
@@ -2247,7 +2249,7 @@ _KT_HELPERS = {
         "    val primitive = value as? JsonPrimitive",
         "    val literal = primitive?.takeUnless { it.isString }?.content",
         "    return literal?.takeIf { {h}U64Literal.matches(it) }?.toULongOrNull()",
-        '        ?: throw IllegalArgumentException("$name: expected an unsigned integer, got $value")',
+        '        ?: throw IllegalArgumentException("$name: expected an unsigned integer, got ${JsonTree.elideDeep(value)}")',
         "}",
     ],
     "bool": [
@@ -2259,7 +2261,7 @@ _KT_HELPERS = {
         "    return when (primitive?.takeUnless { it.isString }?.content) {",
         '        "true" -> true',
         '        "false" -> false',
-        '        else -> throw IllegalArgumentException("$name: expected a boolean, got $value")',
+        '        else -> throw IllegalArgumentException("$name: expected a boolean, got ${JsonTree.elideDeep(value)}")',
         "    }",
         "}",
     ],
@@ -2267,7 +2269,7 @@ _KT_HELPERS = {
         "private fun {h}List(",
         "    name: String,",
         "    value: JsonElement,",
-        "): JsonArray = value as? JsonArray ?: throw IllegalArgumentException(\"$name: expected an array, got $value\")",
+        "): JsonArray = value as? JsonArray ?: throw IllegalArgumentException(\"$name: expected an array, got ${JsonTree.elideDeep(value)}\")",
     ],
 }
 
@@ -2384,11 +2386,11 @@ def render_kotlin(surface: dict, target: dict) -> str:
                 f"        fun decodeJson(data: ByteArray): {name} = decodeJson(data.decodeToString())",
                 "",
                 "        /** Decode a JSON string strictly. */",
-                f"        fun decodeJson(data: String): {name} = fromJson(Json.parseToJsonElement(data))",
+                f"        fun decodeJson(data: String): {name} = fromJson(JsonTree.parse(Json, data))",
                 "",
                 "        /** Decode strictly: exactly one known variant tag. */",
                 f"        fun fromJson(element: JsonElement): {name} {{",
-                f'            val obj = element as? JsonObject ?: throw IllegalArgumentException("{name}: expected an object, got $element")',
+                f'            val obj = element as? JsonObject ?: throw IllegalArgumentException("{name}: expected an object, got ${{JsonTree.elideDeep(element)}}")',
                 f'            require(obj.size == 1) {{ "{name}: expected exactly one variant tag, got ${{obj.keys.sorted()}}" }}',
                 "            val (tag, body) = obj.entries.single()",
                 "            return when (tag) {",
