@@ -344,7 +344,7 @@
       "steps": 9
     },
     "reliable-sync/coalesce_bounds_outbox.json": {
-      "scenarios": 3
+      "scenarios": 6
     },
     "reliable-sync/idempotent_redelivery.json": {
       "scenarios": 2
@@ -869,7 +869,7 @@
       "assertions": 1
     },
     "reliable-sync/coalesce_bounds_outbox.json": {
-      "expect": 3
+      "expect": 6
     },
     "reliable-sync/idempotent_redelivery.json": {
       "expect": 2

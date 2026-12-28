@@ -10667,6 +10667,12 @@
         "action": {
           "type": "string"
         },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "dequeue_is_fifo_front": {
           "type": "boolean"
         },
@@ -10688,10 +10694,19 @@
         "order_preserved": {
           "type": "boolean"
         },
+        "queue_elements_after": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
         "receiver_from_last_epoch": {
           "type": "integer"
         },
         "receiver_last_epoch_after": {
+          "type": "integer"
+        },
+        "request_from": {
           "type": "integer"
         },
         "retained_after_ack": {

@@ -730,7 +730,7 @@
       "license": "Apache-2.0",
       "origin": "first-party-lazily-spec",
       "path": "conformance/reliable-sync/coalesce_bounds_outbox.json",
-      "sha256": "0b0f1ef686bf1fa9eb2c452ab9e97e96671d95cc53e3c0fe232e009fdad273c5"
+      "sha256": "95cd6b30e886ff59f47e4081779580b38af803736bb7c019fef792ef621ae52b"
     },
     {
       "license": "Apache-2.0",

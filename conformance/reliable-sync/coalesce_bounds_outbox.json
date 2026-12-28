@@ -87,6 +87,65 @@
         "retained_epochs_after": [3, 4],
         "dequeue_is_fifo_front": true
       }
+    },
+    {
+      "id": "fusion_after_ack_starts_at_the_ack_cursor",
+      "name": "fusion_after_ack_starts_at_the_ack_cursor",
+      "description": "Queue frames may be fused only while the peer has applied none of them (#lzfuseunapplied). The sender holds unit QueuePush deltas at epochs 1,2,3. The peer applied epoch 1 and its OutboxAck arrives before the fusion. The run therefore starts after the ack cursor: the outbox fuses epochs 2 and 3 into one delta 1->3, also when it prunes lazily and still holds epoch 1. The peer at epoch 1 applies that delta and holds every element once.",
+      "receiver_applied": [ { "Delta": { "base_epoch": 0, "epoch": 1, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [97] } } } ] } } ],
+      "appended": [
+        { "base_epoch": 0, "epoch": 1, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [97] } } } ] },
+        { "base_epoch": 1, "epoch": 2, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [98] } } } ] },
+        { "base_epoch": 2, "epoch": 3, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [99] } } } ] }
+      ],
+      "outbox_ack": { "through_epoch": 1 },
+      "coalesce": {
+        "mode": "batch_fusion",
+        "wire": { "Delta": { "base_epoch": 1, "epoch": 3, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [98] } } }, { "QueuePush": { "node": 7, "payload": { "Inline": [99] } } } ] } }
+      },
+      "frames_after": 1,
+      "expect": {
+        "receiver_from_last_epoch": 1,
+        "action": "Apply",
+        "receiver_last_epoch_after": 3,
+        "queue_elements_after": [97, 98, 99]
+      }
+    },
+    {
+      "id": "fused_delta_behind_the_peer_is_ignored",
+      "name": "fused_delta_behind_the_peer_is_ignored",
+      "description": "Why a sender does not fuse frames that the peer may have applied (#lzfuseunapplied). The peer applied epoch 1, but its ack had not arrived, and a non-conforming sender fused epochs 1..3 into 0->3. `inbound` is what the peer receives: the fused delta, its replay, and the next delta 3->4. The fused delta begins behind the peer, so the peer ignores all of it, both times: it does not apply the ops of epochs 2 and 3, and it does not append the element of epoch 1 again. The next delta is a gap and requests a snapshot from epoch 1.",
+      "receiver_applied": [ { "Delta": { "base_epoch": 0, "epoch": 1, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [97] } } } ] } } ],
+      "inbound": [
+        { "Delta": { "base_epoch": 0, "epoch": 3, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [97] } } }, { "QueuePush": { "node": 7, "payload": { "Inline": [98] } } }, { "QueuePush": { "node": 7, "payload": { "Inline": [99] } } } ] } },
+        { "Delta": { "base_epoch": 0, "epoch": 3, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [97] } } }, { "QueuePush": { "node": 7, "payload": { "Inline": [98] } } }, { "QueuePush": { "node": 7, "payload": { "Inline": [99] } } } ] } },
+        { "Delta": { "base_epoch": 3, "epoch": 4, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [100] } } } ] } }
+      ],
+      "expect": {
+        "receiver_from_last_epoch": 1,
+        "actions": ["Ignore", "Ignore", "RequestSnapshot"],
+        "request_from": 1,
+        "receiver_last_epoch_after": 1,
+        "queue_elements_after": [97]
+      }
+    },
+    {
+      "id": "unfused_frames_reach_a_peer_that_applied_a_part",
+      "name": "unfused_frames_reach_a_peer_that_applied_a_part",
+      "description": "The same peer and the same missing ack as in fused_delta_behind_the_peer_is_ignored, but the sender kept the unit deltas and replays all of them. The peer ignores epoch 1, which it has, and applies epochs 2 and 3. No element is lost or doubled, so a sender that does not know what the peer applied leaves its queue frames unfused.",
+      "receiver_applied": [ { "Delta": { "base_epoch": 0, "epoch": 1, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [97] } } } ] } } ],
+      "appended": [
+        { "base_epoch": 0, "epoch": 1, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [97] } } } ] },
+        { "base_epoch": 1, "epoch": 2, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [98] } } } ] },
+        { "base_epoch": 2, "epoch": 3, "ops": [ { "QueuePush": { "node": 7, "payload": { "Inline": [99] } } } ] }
+      ],
+      "replay_from": 0,
+      "expect": {
+        "receiver_from_last_epoch": 1,
+        "actions": ["Ignore", "Apply", "Apply"],
+        "receiver_last_epoch_after": 3,
+        "queue_elements_after": [97, 98, 99]
+      }
     }
   ],
   "wire": {

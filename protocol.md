@@ -273,7 +273,7 @@ multiplicity **are** its value, and the consumer's pop position is receiver-side
 snapshot cannot see — so collapsing the unacked suffix to a state snapshot would break exactly-once
 FIFO consumption. Instead the op-log **fuses** a maximal run of same-direction `QueuePush` ops into
 one multi-epoch batch `Delta` (order-preserving, lossless; a `QueuePop`/`QueueClose` is a fusion
-boundary). Fusion bounds frame count, **not** memory — see [§ Backpressure & outbox coalescing](#backpressure--outbox-coalescing-lzsync-backpressure).
+boundary). Only frames of which the peer has applied none may be fused. Fusion bounds frame count, **not** memory — see [§ Backpressure & outbox coalescing](#backpressure--outbox-coalescing-lzsync-backpressure).
 
 **SPSC crossing rule.** In the default producer→consumer sync the producer's op-log carries
 `QueuePush`/`QueueClose`; the remote consumer owns consumption, so its `QueuePop` is **local and does
@@ -1472,8 +1472,9 @@ Normative contract:
   via `coalesce_to_snapshot` (memory-bounded — the coalesce is the cell's own join, e.g. LWW → last
   value, proven `ReliableSync.coalesce_by_join_sound` / `coalesce_to_snapshot_state_equiv`). An
   **op-log** outbox (QueueCell frames) declines snapshot-coalesce (returns `false`) and instead fuses
-  a run of same-direction ops into one `batch` frame (framing-bounded, order-preserving,
-  `ReliableSync.batch_fusion_state`); it relies on source-side `QueueCell.is_full` for memory bounding.
+  a run of same-direction ops, none of them applied by the peer, into one `batch` frame
+  (framing-bounded, order-preserving, `ReliableSync.batch_fusion_state`); it relies on source-side
+  `QueueCell.is_full` for memory bounding.
   Coalescing is a retention optimization only — it never changes which effects the receiver observes.
 
 Bindings ship an `InMemoryOutbox` (default; correct within a process lifetime) and a **reference
@@ -1587,6 +1588,32 @@ The unifying law: **coalesce = the element's semilattice join folded over the un
   and stay a queue. An op-log sync therefore still needs source-side `try_push → Full`
   (`QueueCell.is_full`) to bound memory; batch-fusion complements it, it does not replace it. Fuse only
   runs of same-direction ops; do not fuse across a `pop` in a bidirectional log.
+
+**Fuse only frames of which the peer has applied none (`#lzfuseunapplied`).** A sender MUST NOT fuse
+queue frames when the peer may have applied one of them. The fused delta begins at the `base_epoch` of
+its first frame. A peer that applied a part of the run is already past that epoch, so it `Ignore`s the
+whole delta. For example, a peer at epoch 1 ignores a fused `0 → 3`, and the ops of epochs 2 and 3 are
+missing. Every replay of the fused frame is ignored too. Only a later delta shows the gap, and the
+snapshot that repairs it discards the queue reader's position.
+
+- **A missing ack is not proof.** The peer may have applied a frame whose `OutboxAck` is still on its
+  way, or withhold the ack until its consumer drains (*ack-as-credit*, below). A sender knows that a
+  frame is unapplied when it never handed that frame to the sink. It also knows it for the frames above
+  the `last_epoch` that the peer reported on a new connection, until it sends them there.
+- **When in doubt, do not fuse.** Unit frames are always safe to replay: the peer ignores those it has
+  and applies the rest.
+- **Start after the acked prefix.** A run MUST NOT include a frame at or below the ack cursor, also
+  when the outbox prunes lazily and still holds it.
+- **The receiver does not repair this.** It MUST `Ignore` a delta with `base_epoch < last_epoch` as a
+  whole, also when `epoch > last_epoch`. The ops carry no epoch of their own, so it cannot tell which
+  of them it already has.
+- **An outbox that cannot see what was sent leaves this to its host.** If its fuse operation takes no
+  such input, its documentation MUST state the limit.
+
+A snapshot coalesce has no such limit, because a `Snapshot` applies at any `last_epoch`. Conformance:
+[`coalesce_bounds_outbox.json`](conformance/reliable-sync/coalesce_bounds_outbox.json), scenarios
+`fusion_after_ack_starts_at_the_ack_cursor`, `fused_delta_behind_the_peer_is_ignored` and
+`unfused_frames_reach_a_peer_that_applied_a_part`.
 
 Rule of thumb: a **state** sync (LWW/OR-set/counter/graph) absorbs pressure by *collapsing*
 (memory-bounded, never blocks the producer); an **op-log** sync (QueueCell) absorbs it by *rejecting at
