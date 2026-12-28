@@ -448,15 +448,12 @@
         "✅",
         "✅",
         "✅",
-        "~",
+        "✅",
         "✅",
         "✅",
         "✅",
         "—"
-      ],
-      "partial_reasons": {
-        "Zig": "The map is not graph-backed: single-threaded entries are cached values, not reactive nodes, so there are no per-entry readers to invalidate and `invalidates` is asserted against three version counters rather than live graph edges. That catches every mutation the fixtures describe — a reorder leaking into membership, a value write leaking into order — which is exactly why no fixture can distinguish it from the graph-edge assertion lazily-rs makes. Green means making the map graph-backed; see the header of src/lazily/collections_family_conformance.zig."
-      }
+      ]
     },
     {
       "id": "reactivemap-core-thread-safe",
@@ -1395,7 +1392,7 @@
         "~",
         "~",
         "~",
-        "~",
+        "✅",
         "~",
         "~",
         "~",
@@ -1590,7 +1587,7 @@
         "✅",
         "✅",
         "✅",
-        "~",
+        "✅",
         "✅",
         "✅",
         "✅",
