@@ -432,8 +432,9 @@ for the `serialized` / `shared-graph` distinction.
   LIS-move-minimized reconcile op-set all ship (`collection.zig`,
   `cell_tree.zig`, `reconcile.zig`).
 - **ᵍ Shared-memory blob path (JS / Dart):** carry `ShmBlobRef` wire references
-  but no host-side `ShmBlobArena` — the I/O-channel fallback of the
-  shared-memory carve-out
+  but no host-side arena with the canonical header — the I/O-channel fallback of
+  the shared-memory carve-out. Dart's `ShmBlobArena` is isolate-local and does not
+  write the `LZSH` header `arena_blob.json` pins
   (see [protocol.md § Shared-memory payload path is required](protocol.md#shared-memory-payload-path-is-required)).
 - **ʰ Dart distributed CRDT plane:** the `CrdtPlane` engine (HLC / stamp
   frontier / stability watermark) ships, but is not yet wired to live

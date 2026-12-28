@@ -1206,7 +1206,7 @@
         "✅",
         "✅",
         "✅",
-        "~",
+        "✅",
         "✅",
         "✅",
         "✅",
@@ -1383,6 +1383,11 @@
       "family": "reliable-sync",
       "feature": "Reliable sync — resync coordinator + at-least-once durable outbox + OR-set/LWW liveness (`#lzsync`)",
       "fixtures": [
+        "reliable-sync/resync_gap_converge.json",
+        "reliable-sync/multi_epoch_delta.json",
+        "reliable-sync/idempotent_redelivery.json",
+        "reliable-sync/outbox_replay_after_crash.json",
+        "reliable-sync/liveness_orset_lww.json",
         "reliable-sync/coalesce_bounds_outbox.json",
         "reliable-sync/liveness_lease_eviction.json"
       ],
@@ -1395,20 +1400,9 @@
         "~",
         "~",
         "~",
-        "~",
+        "✅",
         "—"
-      ],
-      "partial_reasons": {
-        "Rust": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "Python": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "Kotlin": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "JS": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "Dart": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "Zig": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "Go": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "C++": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half.",
-        "C#": "Row-level, not binding-level: every binding is `~` here. The two cited fixtures pin the coalescing/outbox and lease-eviction behaviour that IS implemented; the rest of the row's feature — the full resync coordinator plus OR-set/LWW liveness — has no canonical fixture, so no ledger can separate a binding that finished it from one that did not. Promote only alongside fixtures that pin the uncovered half."
-      }
+      ]
     },
     {
       "id": "durable-tier-core",
