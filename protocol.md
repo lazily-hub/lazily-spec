@@ -532,6 +532,31 @@ its frames. That distinction is invisible to a file-presence audit and is exactl
 round-trip fixture makes checkable, which is why the matrix distinguishes `✅` from `~` on this
 row.
 
+### Input depth (`#lzinputdepth`)
+
+A peer or a document decides how long its input is and how deeply it nests. A binding MUST NOT let
+that decision exhaust the call stack, hang the process, or change a result.
+
+**Flat input with a deep derived structure.** Some input is flat on the wire and becomes deep only
+when a binding walks it: a run of text typed by one author is a chain of left origins, a fractional
+key can share a long prefix with its neighbour, a tree or chart is a map whose entries name their
+parent. The result MUST be the same at every depth that fits in memory. This covers `TextCrdt`
+order, delta, merge and collection; fractional keys in `SeqCrdt` and the lossless tree; lossless
+tree render, diff and fork; `SemTree`; the `parent` and `initial` chains of a chart; and the
+`children` of a view. A cycle in `parent`, `initial` or `children` is malformed, and MUST be refused
+like any other malformed document.
+
+**Nested containers.** For arrays and maps that nest in the input itself (a frame, a view expression,
+a chart document) a binding MUST either process the value or refuse it with its ordinary decode or
+validation error. It MAY apply a fixed nesting limit, which MUST admit every message this protocol
+defines. The same holds for a value the decoder would skip, such as an unknown field.
+
+A stack overflow is not an ordinary error, even where the language lets a caller catch it: other
+runtimes end the process, and the depth at which it happens depends on the caller. A walk therefore
+uses an explicit stack or a loop, not one call per level.
+
+The time to process flat input SHOULD NOT grow quadratically with its length.
+
 ## Causal Receipts
 
 Some integrations send a command or publish an effectful request and need a durable, queryable outcome for that causation id. lazily supplies a generic **causal receipt** primitive for that use case; it is not a transport ACK and does not make delivery success authoritative.
