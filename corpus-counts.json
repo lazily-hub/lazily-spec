@@ -59,7 +59,7 @@
       "scenarios": 6
     },
     "collections/textcrdt_convergence.json": {
-      "scenarios": 8
+      "scenarios": 9
     },
     "collections/textcrdt_delta_sync.json": {
       "scenarios": 4
@@ -576,7 +576,7 @@
       "expect": 6
     },
     "collections/textcrdt_convergence.json": {
-      "expect": 8
+      "expect": 9
     },
     "collections/textcrdt_delta_sync.json": {
       "expect": 4

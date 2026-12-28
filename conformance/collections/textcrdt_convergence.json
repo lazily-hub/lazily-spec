@@ -103,6 +103,18 @@
       "expect": { "texts_equal": [["ab", "ba"]], "text": "ac" }
     },
     {
+      "id": "characters_are_scalar_values",
+      "name": "characters are scalar values",
+      "description": "One element per Unicode scalar value (#lztextscalar): the seed is 1 + 2 + 3 + 4 + 1 bytes of UTF-8 and 6 UTF-16 units, but 5 characters. A binding that splits it by byte or by UTF-16 unit inserts and deletes in the wrong place and reports another len.",
+      "replica": { "peer": 1 },
+      "seed": "aé日😀b",
+      "steps": [
+        { "op": "insert", "index": 4, "ch": "ü" },
+        { "op": "delete", "index": 3 }
+      ],
+      "expect": { "text": "aé日üb", "len": 5 }
+    },
+    {
       "id": "long_typed_run",
       "name": "long typed run",
       "description": "20000 characters typed by one author form ONE chain of left origins 20000 elements deep. A replica that walks the origin tree with one call per element exhausts the call stack here, on input a peer is free to send (protocol.md § Input depth).",

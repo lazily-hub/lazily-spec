@@ -142,7 +142,7 @@
       "license": "Apache-2.0",
       "origin": "first-party-lazily-spec",
       "path": "conformance/collections/textcrdt_convergence.json",
-      "sha256": "9131ee6a9c2c3b7e6a012af5ad9ac5c903d285c3c3b4858822be87aaa8f9222c"
+      "sha256": "e42da63404d9b6098ed1d2c1a81696fe5141e87bfd3795f569f249645b24d518"
     },
     {
       "license": "Apache-2.0",
