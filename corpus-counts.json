@@ -47,7 +47,7 @@
       "steps": 5
     },
     "collections/registers_convergence.json": {
-      "scenarios": 9
+      "scenarios": 10
     },
     "collections/semtree_incremental.json": {
       "scenarios": 3
@@ -563,7 +563,7 @@
       "expected": 5
     },
     "collections/registers_convergence.json": {
-      "expect": 9
+      "expect": 10
     },
     "collections/semtree_incremental.json": {
       "expect_initial": 3,

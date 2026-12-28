@@ -337,6 +337,47 @@
       }
     },
     {
+      "id": "mv_replaced_value_does_not_return",
+      "name": "MV: a replica that is behind does not bring a replaced value back",
+      "register": "mv",
+      "seed": {
+        "peer": 1
+      },
+      "steps": [
+        {
+          "on": "a",
+          "op": "set",
+          "value": "A",
+          "peer": 1
+        },
+        {
+          "fork": "b",
+          "peer": 2
+        },
+        {
+          "on": "a",
+          "op": "set",
+          "value": "C",
+          "peer": 1
+        },
+        {
+          "merge": {
+            "into": "a",
+            "from": "b"
+          }
+        }
+      ],
+      "expect": {
+        "values_on": {
+          "a": [
+            "C"
+          ]
+        },
+        "changed": false,
+        "note": "`b` still holds A, which C has replaced on `a`. A merge that takes every value the receiver does not hold brings A back and undoes the write, so a register must remember what it has replaced, not only what it holds."
+      }
+    },
+    {
       "id": "pncounter_converges_and_merges_by_maximum",
       "name": "PnCounter: increments and decrements converge; merge is per-peer maximum",
       "register": "pncounter",
