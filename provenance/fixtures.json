@@ -591,6 +591,12 @@
     {
       "license": "Apache-2.0",
       "origin": "first-party-lazily-spec",
+      "path": "conformance/reactive-graph/dependency_refreshed_by_a_sibling_still_counts.json",
+      "sha256": "4d5c144ff775b1035222a6612a1637c03b7d0977d256e5f946abae9c2a1689cb"
+    },
+    {
+      "license": "Apache-2.0",
+      "origin": "first-party-lazily-spec",
       "path": "conformance/reactive-graph/disarm_disposes_nothing.json",
       "sha256": "c29f226d891656867c53a84619fa6f3944898843cb0471646e91eb24316dcc8d"
     },

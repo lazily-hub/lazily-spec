@@ -1,0 +1,40 @@
+{
+  "description": "A computed whose dependency was brought up to date while another dependency was being checked MUST still recompute. `both` reads `sum` and then `part`, and `sum` reads `part` too. The batch changes `part` but leaves `sum` equal. Checking `sum` refreshes `part` on the way, so by the time `both` checks `part` itself, `part` is clean. An implementation that decided whether `both` must recompute before it checked the dependencies, or that takes a clean dependency for an unchanged one, serves 3. This shipped in lazily-js up to 0.39.0. Replay it against every context a binding ships (#lzsiblingrefresh).",
+  "kind": "ReactiveGraph",
+  "model": "Context",
+  "shape": "steps",
+  "steps": [
+    {
+      "op": { "type": "cell", "id": "x", "value": 1 }
+    },
+    {
+      "op": { "type": "cell", "id": "y", "value": 1 }
+    },
+    { "op": { "type": "computed", "id": "part", "reads": ["x"], "offset": 0 } },
+    { "op": { "type": "computed", "id": "sum", "reads": ["part", "y"], "offset": 0 } },
+    { "op": { "type": "computed", "id": "both", "reads": ["sum", "part"], "offset": 0 } },
+    {
+      "op": { "type": "read", "id": "both" },
+      "expect": {
+        "value": 3,
+        "note": "sum 2 + part 1; caches every node before the write"
+      }
+    },
+    {
+      "op": {
+        "type": "batch",
+        "writes": [
+          { "id": "x", "value": 2 },
+          { "id": "y", "value": 0 }
+        ]
+      }
+    },
+    {
+      "op": { "type": "read", "id": "both" },
+      "expect": {
+        "value": 4,
+        "note": "sum is still 2, part is 2; 3 is the stale value"
+      }
+    }
+  ]
+}

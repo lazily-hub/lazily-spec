@@ -1,5 +1,5 @@
 {
-  "fixtures": 169,
+  "fixtures": 170,
   "arrays": {
     "codec/blob_backend_discriminator.json": {
       "scenarios": 14
@@ -275,6 +275,9 @@
     },
     "reactive-graph/cross_scope_teardown_hazard.json": {
       "steps": 15
+    },
+    "reactive-graph/dependency_refreshed_by_a_sibling_still_counts.json": {
+      "steps": 8
     },
     "reactive-graph/disarm_disposes_nothing.json": {
       "steps": 13
@@ -794,6 +797,9 @@
     },
     "reactive-graph/cross_scope_teardown_hazard.json": {
       "expect": 7
+    },
+    "reactive-graph/dependency_refreshed_by_a_sibling_still_counts.json": {
+      "expect": 2
     },
     "reactive-graph/disarm_disposes_nothing.json": {
       "expect": 6

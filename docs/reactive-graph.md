@@ -123,7 +123,8 @@ only if any dependency actually changed — it never observes a half-updated gra
   also brings `part` up to date. `part` is clean when `both` checks it, and
   `sum` may have come out equal. `both` MUST still recompute if `part` changed
   since `both` last ran. The first changed dependency is enough to recompute;
-  keeping the cached value needs every dependency refreshed first.
+  keeping the cached value needs every dependency refreshed first. Fixture:
+  `dependency_refreshed_by_a_sibling_still_counts.json`.
 - **An untracked read leaves out one edge (`#lzuntrackededge`).** A read through
   the context, or inside a binding's untracked escape, registers no edge for the
   reader. If it makes a `Computed` run for the first time, that `Computed` MUST

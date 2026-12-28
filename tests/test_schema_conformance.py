@@ -1385,6 +1385,9 @@ _REACTIVE_GRAPH_TAGS = (
     # shape whose observable behaviour must not depend on how a binding spells
     # "no cleanup" (nothing, or an explicit null/nil/nullptr).
     "#lzeffectvoid",
+    # A dependency that was refreshed while another one was checked still counts
+    # as changed.
+    "#lzsiblingrefresh",
 )
 
 # Assertion keys are observable effects only. Deliberately absent: anything
